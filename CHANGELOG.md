@@ -5,6 +5,29 @@ All notable changes to Claude-AppsScript-Pro will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.1] - 2026-12-24
+
+### Fixed
+- デプロイ一覧の反映が遅れている間に再デプロイすると、別の URL が作られうる問題
+
+## [4.0.0] - 2026-12-24
+
+全面的な作り直し。ツール名が変わる(対応表は README)。
+
+### Fixed
+- 保存時の「自動修正」がコードを壊していた問題(`<br>`・`&amp;`・クラスのメソッド定義)
+- `apply_patch` が何も変更せず成功と返していた問題
+- 並列の書き込みで先の変更が消えていた問題
+- デプロイ更新のたびに新しい URL が発行されていた問題
+- 呼ぶと必ず失敗していたツール
+
+### Added
+- 保存前の構文検査、書き込み前の自動バックアップと `restore_backup`、`search_script_files`、既存ファイルへのバインド
+
+### Removed
+- シート操作ツール(公式 Google スプレッドシート コネクタで代替)、未使用のハンドラー、旧インストーラー
+- googleapis / playwright-core など6つの依存ライブラリ
+
 ## [3.0.1] - 2025-01-31
 
 ### 🎉 Installation Experience Revolution
