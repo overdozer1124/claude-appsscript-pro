@@ -1,142 +1,16 @@
-# Dependencies
 node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Environment variables
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# OAuth credentials
-credentials.json
-token.json
-refresh_token.json
-
-# Logs
-logs/
+.env.*
+!.env.example
+backups/
+*backup*
+*.bak
 *.log
-debug.log
-error.log
-startup*.log
-live*.log
-*_output.log
-*_error.log
-syntax*.log
-test*.log
-import*.log
-stderr*.txt
-stdout*.log
-
-# Cache
-cache/
-.cache/
-.temp/
-temp/
-
-# Backup files
-*.backup
-*.backup-*
-backup*/
-*backup*/
-
-# MCP process info (auto-generated)
-mcp-process-info.txt
-
-# OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Windows
-*.stackdump
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Runtime
-*.pid
-*.seed
-*.pid.lock
-
-# Coverage directory used by tools like istanbul
-coverage/
-.nyc_output
-
-# Grunt intermediate storage
-.grunt
-
-# Dependency directories
-jspm_packages/
-
-# Optional npm cache directory
-.npm
-
-# Optional REPL history
-.node_repl_history
-
-# Output of 'npm pack'
-*.tgz
-
-# Yarn Integrity file
-.yarn-integrity
-
-# dotenv environment variables file
-.env
-
-# parcel-bundler cache
-.parcel-cache
-
-# next.js build output
-.next
-
-# nuxt.js build output
-.nuxt
-
-# vuepress build output
-.vuepress/dist
-
-# Serverless directories
-.serverless
-
-# Debug files
-debug-*.js
-test-*.js
-simple-*.js
-minimal-*.js
-
-# Playwright browsers (auto-downloaded)
-.playwright/
-
-# Claude Desktop config (contains sensitive paths)
-claude_desktop_config*.json
-# Additional security exclusions
-!claude_desktop_config.example.json
 client_secret_*.json
-
-# Exclude specific unnecessary .bat files
-oauth-run-improved.bat
-oauth-run.bat  
-oauth-test.bat
-
-*.backup*
-manual-token-exchange.cjs
-
-# Ensure all credential files are excluded
-*.gserviceaccount.json
-*_secret_*.json
 *credentials*.json
-bfg-1.14.0.jar
-..bfg-report/
 oauth-config.json
+manual-token-exchange.cjs
+claude_desktop_config*.json
+_archive*/
+bfg-*.jar
+..bfg-report/

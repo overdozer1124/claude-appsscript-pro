@@ -1,97 +1,19 @@
 {
-    "name": "claude-appsscript-pro",
-    "version": "3.1.0",
-    "description": "Claude Apps Script Pro v3.1.0 Phase 2完成版 - 61ツール統合・AI自律開発・クロスプラットフォーム完全対応・OAuth重複実行防止・WebアプリOAuth設定・5分完全セットアップの革命的Google Apps Script開発環境",
-    "main": "server.js",
-    "type": "module",
-    "engines": {
-        "node": ">=18.0.0"
-    },
-    "scripts": {
-        "start": "node server.js",
-        "start-win": "C:\\Program Files\\nodejs\\node.exe server.js",
-        "dev": "node server.js",
-        "dev-win": "C:\\Program Files\\nodejs\\node.exe server.js",
-        "test": "echo \"No tests yet\" && exit 0",
-        "install-deps": "npm install --no-optional --no-fund",
-        "install-deps-win": "C:\\Program Files\\nodejs\\npm.exe install --no-optional --no-fund",
-        "setup": "npm install && echo \"Setup complete! Run 'npm run oauth-setup' to configure authentication.\"",
-        "setup-win": "C:\\\\Program Files\\\\nodejs\\\\npm.exe install && echo Setup complete! Please run install-auto.bat which will guide you through Web-based OAuth setup.",
-        "check": "node --check server.js",
-        "check-win": "C:\\Program Files\\nodejs\\node.exe --check server.js",
-        "oauth-setup": "node scripts/oauth-setup-automated.cjs",
-        "oauth-setup-win": "C:\\Program Files\\nodejs\\node.exe scripts/oauth-setup-automated.cjs",
-        "auth": "node scripts/oauth-setup-automated.cjs",
-        "auth-win": "C:\\Program Files\\nodejs\\node.exe scripts/oauth-setup-automated.cjs",
-        "quick-install": "node install.js",
-        "quick-install-win": "install-windows.bat",
-        "auto-install": "install-auto.bat",
-        "full-auto": "install-auto.bat",
-        "install-auto": "install-auto.bat",
-        "install-complete": "node install-complete.js",
-        "install-complete-unix": "chmod +x install-complete.sh && ./install-complete.sh",
-        "oauth-cross": "node scripts/oauth-setup-cross.cjs",
-        "oauth-cross-win": "C:\\\\Program Files\\\\nodejs\\\\node.exe scripts/oauth-setup-cross.cjs",
-        "postinstall": "echo \"Dependencies installed successfully. Run 'npm run auto-install' to complete setup.\""
-    },
-    "dependencies": {
-        "@modelcontextprotocol/sdk": "^1.13.1",
-        "diff-match-patch": "^1.0.5",
-        "dotenv": "^16.5.0",
-        "googleapis": "^150.0.1",
-        "open": "^10.1.0",
-        "playwright-core": "^1.54.1",
-        "yargs": "^17.7.2",
-        "zod": "^3.23.0"
-    },
-    "devDependencies": {
-        "@types/node": "^20.11.0"
-    },
-    "keywords": [
-        "mcp",
-        "claude",
-        "google-apps-script",
-        "automation",
-        "productivity",
-        "browser-debugging",
-        "webapp-deployment",
-        "sheets-functions",
-        "output-reduction",
-        "all-in-one-suite",
-        "61-tools-integrated",
-        "oauth-automation",
-        "cross-platform",
-        "oauth-duplicate-prevention",
-        "webapp-oauth-setup",
-        "mcp-safe-update",
-        "error-auto-recovery",
-        "phase-2-complete",
-        "ai-autonomous-workflow",
-        "realtime-debugging",
-        "json-upload-oauth",
-        "revolutionary-development"
-    ],
-    "author": "Claude Apps Script Pro Team",
-    "license": "MIT",
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/overdozer1124/claude-appsscript-pro.git"
-    },
-    "bugs": {
-        "url": "https://github.com/overdozer1124/claude-appsscript-pro/issues"
-    },
-    "homepage": "https://github.com/overdozer1124/claude-appsscript-pro#readme",
-    "funding": {
-        "type": "github",
-        "url": "https://github.com/sponsors/overdozer1124"
-    },
-    "os": [
-        "win32",
-        "darwin",
-        "linux"
-    ],
-    "cpu": [
-        "x64",
-        "arm64"
-    ]
+  "name": "claude-appsscript-pro",
+  "version": "4.0.0",
+  "description": "Google Apps Script をリモートのまま安全に編集・デプロイする軽量 MCP サーバー",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node server.js",
+    "auth": "node scripts/oauth-setup.js",
+    "test": "node --test test/server.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.15.0",
+    "zod": "^3.25.0 || ^4.6.6"
+  },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/overdozer1124/claude-appsscript-pro.git" }
 }
