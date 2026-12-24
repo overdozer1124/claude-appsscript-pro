@@ -26,7 +26,7 @@ export function startFake(){
     const ent=()=>{const w=JSON.parse(st.files.find(f=>f.name==='appsscript')?.source||'{}').webapp;return w}
     if((x=p.match(/^\/v1\/projects\/([^/]+)\/deployments$/))){
       if(m==='POST'){const w=ent();const id='DEP'+(st.deployments.length+1);const d={deploymentId:id,deploymentConfig:{scriptId:x[1],...body},updateTime:new Date().toISOString(),entryPoints:w?[{entryPointType:'WEB_APP',webApp:{url:'https://script.google.com/macros/s/'+id+'/exec',entryPointConfig:w}}]:[]};st.deployments.push(d);return send(d)}
-      return send({deployments:st.deployments})}
+      return send({deployments:st.staleList??st.deployments})}
     if((x=p.match(/^\/v1\/projects\/([^/]+)\/deployments\/(.+)$/))){const d=st.deployments.find(d=>d.deploymentId===x[2]);if(!d)return err(404,'no deployment');
       if(m==='PUT'){d.deploymentConfig={...d.deploymentConfig,...body.deploymentConfig};d.updateTime=new Date().toISOString();return send(d)}
       if(m==='DELETE'){st.deployments=st.deployments.filter(y=>y!==d);return send({})}

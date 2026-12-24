@@ -5,6 +5,11 @@ All notable changes to Claude-AppsScript-Pro will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.1] - 2026-12-24
+
+### Fixed
+- デプロイ一覧の反映が遅れている間に再デプロイすると、別の URL が作られうる問題
+
 ## [4.0.0] - 2026-12-24
 
 全面的な作り直し。ツール名が変わる(対応表は README)。

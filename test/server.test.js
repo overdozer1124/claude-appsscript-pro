@@ -23,7 +23,8 @@ function hi() {
 function doGet() { return HtmlService.createHtmlOutputFromFile('Page'); }
 `;
 const HTML = '<p>a<br>b</p>\n<b>&lt;tag&gt;</b>\n';
-const S = { script_id: 'X' };
+const S = { script_id: '' }; // サーバーは操作を記憶するので、テストごとに別 ID にする
+let serial = 0;
 const realFetch = globalThis.fetch;
 let fake, st, client, backupDir;
 
@@ -47,13 +48,14 @@ const webApp = (id, access = 'MYSELF', versionNumber = 1) => ({
   entryPoints: [{ entryPointType: 'WEB_APP', webApp: { url: `https://x/${id}/exec`, entryPointConfig: { access, executeAs: 'USER_DEPLOYING' } } }],
 });
 beforeEach(() => {
+  S.script_id = `X${++serial}`;
   st.files = [
     { name: 'appsscript', type: 'JSON', source: '{"timeZone":"Asia/Tokyo","webapp":{"access":"MYSELF","executeAs":"USER_DEPLOYING"}}' },
     { name: 'Main', type: 'SERVER_JS', source: CODE },
     { name: 'Page', type: 'HTML', source: HTML },
   ];
   st.deployments = [webApp('HEAD', 'MYSELF', null), webApp('PROD')];
-  st.calls = []; st.created = []; st.failNext = null;
+  st.calls = []; st.created = []; st.failNext = null; st.staleList = null;
 });
 const src = (name) => st.files.find((f) => f.name === name)?.source;
 const writes = () => st.calls.filter((c) => c.m !== 'GET');
@@ -108,7 +110,7 @@ test('控えから元に戻せる。古い控えは20件まで', async () => {
   await ok('restore_backup', { ...S, backup_id: id });
   assert.equal(src('Main'), CODE);
   for (let i = 0; i < 25; i++) await ok('edit_script_file', { ...S, file_name: 'Page', edits: [{ old_text: '<p>', new_text: `<p><!--${i}-->` }] });
-  assert.equal((await readdir(path.join(backupDir, 'X'))).length, 20);
+  assert.equal((await readdir(path.join(backupDir, S.script_id))).length, 20);
   assert.equal((await call('restore_backup', { ...S, backup_id: '../../etc/passwd' })).error, true);
   assert.equal((await call('restore_backup', { script_id: '../x' })).error, true);
 });
@@ -144,12 +146,44 @@ test('複数あるときは選ばせ、初回は公開範囲を必須にし、do
   st.deployments.push(webApp('OLD'));
   await fails('deploy_webapp', S, /PROD[\s\S]*OLD/);
   await ok('deploy_webapp', { ...S, deployment_id: 'OLD' });
+  S.script_id = `X${++serial}`; // デプロイが1件もない別のプロジェクト
   st.calls = []; st.deployments = [];
   st.files[0].source = '{}';
   await fails('deploy_webapp', S, /access/);
   assert.match(await ok('deploy_webapp', { ...S, access: 'DOMAIN' }), /新しいURL[\s\S]*access=DOMAIN/);
   st.calls = []; st.files = st.files.filter((f) => f.name !== 'Main');
   await fails('deploy_webapp', S, /doGet/);
+});
+test('一覧への反映が遅れても、直後の再デプロイで別の URL を作らない', async () => {
+  const L = { script_id: 'LAG' };
+  st.deployments = [];
+  st.staleList = []; // 初回デプロイがまだ一覧に出ない
+  await ok('deploy_webapp', { ...L, access: 'MYSELF' });
+  const [{ deploymentId, deploymentConfig: { versionNumber: first } }] = st.deployments;
+  st.staleList = structuredClone(st.staleList);
+  assert.match(await ok('deploy_webapp', L), new RegExp(`URLは同じ\\): v${first} → v${first + 1}`));
+  assert.equal(st.deployments.length, 1);
+  assert.equal(st.deployments[0].deploymentId, deploymentId);
+  // 更新が一覧に出る前でも、最新の版を表示する
+  st.staleList = structuredClone(st.deployments);
+  await ok('deploy_webapp', L);
+  assert.match(await ok('get_deployments', L), new RegExp(`^1件\\n${deploymentId} \\| v${first + 2} `));
+  // 削除したものが一覧に残っていても、更新先にしない
+  st.staleList = structuredClone(st.deployments);
+  await ok('delete_deployment', { ...L, deployment_id: deploymentId });
+  assert.match(await ok('get_deployments', L), /^0件/);
+  assert.match(await ok('deploy_webapp', L), /新しいURL/);
+});
+test('手元の記録より一覧が新しければ一覧に従う。別の場所で削除済みなら記録を捨てる', async () => {
+  const N = { script_id: 'NEWER' };
+  await ok('deploy_webapp', N);
+  st.staleList = structuredClone(st.deployments);
+  Object.assign(st.staleList[1], { updateTime: '2999-01-01T00:00:00Z' });
+  st.staleList[1].deploymentConfig.versionNumber = 99;
+  assert.match(await ok('get_deployments', N), /PROD \| v99/);
+  st.deployments = []; st.staleList = [];
+  assert.match((await call('deploy_webapp', N)).text, /404/);
+  assert.match(await ok('deploy_webapp', N), /新しいURL/);
 });
 test('一覧と削除', async () => {
   assert.match(await ok('get_deployments', S), /PROD \| v1 \| https:\/\/x\/PROD\/exec access=MYSELF/);

@@ -1,10 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { Google } from './google.js';
+import { Deployments } from './deployments.js';
 import { Projects } from './project.js';
 import { MANIFEST, applyEdits, htmlReferences, htmlWarnings, normalizeFile, syntaxError } from './code.js';
 
-export const VERSION = '4.0.0';
+export const VERSION = '4.0.1';
 
 const SCOPES = {
   'script.projects': 'コードの読み書き',
@@ -47,6 +48,7 @@ const versionOf = (deployment) => deployment.deploymentConfig?.versionNumber;
 
 export function createServer({ google = new Google(), backupDir }) {
   const projects = new Projects(google, backupDir);
+  const deploys = new Deployments(google);
   const server = new McpServer(
     { name: 'claude-appsscript-pro', version: VERSION },
     {
@@ -227,7 +229,7 @@ export function createServer({ google = new Google(), backupDir }) {
   });
 
   tool('get_deployments', 'List deployments with version, web app URL and access.', { script_id }, READ, async ({ script_id: id }) => {
-    const deployments = await google.listDeployments(id);
+    const deployments = await deploys.list(id);
     return lines(`${deployments.length}件`, deployments.map((deployment) => {
       const app = webAppOf(deployment);
       const { access: who, executeAs } = app?.entryPointConfig ?? {};
@@ -254,7 +256,7 @@ export function createServer({ google = new Google(), backupDir }) {
     if (!files.some((file) => file.type === 'SERVER_JS' && /\bdo(Get|Post)\b/.test(file.source))) {
       throw new Error('doGet または doPost がないため、ウェブアプリとして公開できません。');
     }
-    const live = (await google.listDeployments(id)).filter((deployment) => versionOf(deployment) && webAppOf(deployment));
+    const live = (await deploys.list(id)).filter((deployment) => versionOf(deployment) && webAppOf(deployment));
     let target;
     if (args.deployment_id) {
       target = live.find((deployment) => deployment.deploymentId === args.deployment_id);
@@ -285,8 +287,8 @@ export function createServer({ google = new Google(), backupDir }) {
     const { versionNumber } = await google.createVersion(id, description);
     const config = { versionNumber, manifestFileName: MANIFEST, description };
     const deployed = target
-      ? await google.updateDeployment(id, target.deploymentId, { scriptId: id, ...config })
-      : await google.createDeployment(id, config);
+      ? await deploys.update(id, target, { scriptId: id, ...config })
+      : await deploys.create(id, config);
     const app = webAppOf(deployed);
     return lines(
       target ? `更新しました(URLは同じ): v${versionOf(target)} → v${versionNumber}` : `新しいURLで公開しました: v${versionNumber}`,
@@ -299,7 +301,7 @@ export function createServer({ google = new Google(), backupDir }) {
   tool('delete_deployment', 'Delete a deployment. Its URL stops working permanently.', {
     script_id, deployment_id: z.string().min(1),
   }, DESTRUCTIVE, async ({ script_id: id, deployment_id }) => {
-    await google.deleteDeployment(id, deployment_id);
+    await deploys.delete(id, deployment_id);
     return `削除しました: ${deployment_id}(このURLはもう使えません)`;
   });
 
